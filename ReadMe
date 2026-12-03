@@ -1,0 +1,67 @@
+Plant Species Detection with CNNs
+Note: Replace the bracketed fields with the values from your actual training logs, test evaluation, and Streamlit experiments. Do not invent training times or metrics.
+
+1. Architecture & Fine-Tuning Comparison
+Test results
+Metric	Baseline CNN	MobileNetV2 (Fine-Tuned)
+Training Time (s)	[Enter measured time]	[Enter measured time]
+Test Accuracy (%)	[Enter test accuracy]	[Enter test accuracy]
+Most Confused Pair	[Species A ↔ Species B]	[Species A ↔ Species B]
+
+
+The most confused pair is the pair of species that the confusion matrix shows being mistaken for one another most often. Record the pair separately for each model if they differ.
+Why does fine-tuning only the top layers with a small learning rate help?
+MobileNetV2 is pre-trained on a large image dataset, so its early layers already recognize general visual features such as edges, colors, textures, and simple shapes. These features are useful for flower classification too.
+
+During fine-tuning, the early layers remain frozen while only the final layers are unfrozen. The final layers contain more task-specific, high-level features, so they can be adapted to distinguish the five flower classes.
+
+A small learning rate of 1e-4 makes these weight updates gradual. This reduces the risk of making large changes to useful pre-trained weights, which could cause catastrophic forgetting. It also helps fine-tuning remain stable when the flower dataset is relatively small.
+
+Therefore, fine-tuning the top layers provides a balance: the model keeps the useful visual knowledge learned during pre-training while adapting its higher-level features to the flower classification task.
+2. Data Augmentation & Pooling Trade-offs
+Why is data augmentation applied only to the training set?
+Data augmentation is used only on the training set because its purpose is to expose the model to varied versions of training images. Random flips, rotations, and zooms create additional visual variation and help the model generalize instead of memorizing the exact training images.
+
+The validation and test sets must remain unchanged because they are used to measure performance on real, unseen examples. If augmentation were applied to these sets, the evaluation would no longer represent the original data distribution and comparisons could become less reliable.
+
+In short:
+- Training set: augmentation is applied to improve generalization.
+- Validation set: images remain unchanged to monitor performance fairly during training.
+- Test set: images remain unchanged to provide a final, unbiased evaluation.
+How does GlobalAveragePooling2D affect model size compared with Flatten?
+Flatten converts every value in a feature map into one long vector. If the feature maps have dimensions H × W × C, the resulting vector contains H × W × C values. When this vector is connected to a Dense layer, it can create a large number of trainable parameters.
+
+GlobalAveragePooling2D instead calculates the average of each feature map, producing only C values—one per channel. This greatly reduces the size of the representation passed to the Dense layer and usually reduces the number of trainable parameters.
+
+For example, a feature map of size 5 × 5 × 128 becomes:
+- Flatten: 3,200 values.
+- GlobalAveragePooling2D: 128 values.
+Global average pooling therefore makes the classification head smaller, reduces memory and computation, and can help reduce overfitting.
+3. Confusion Matrix & Out-of-Distribution Behavior
+Which species had the lowest precision or recall?
+According to my evaluation results:
+- Lowest precision: [Enter species and precision]
+- Lowest recall: [Enter species and recall]
+Precision measures how often predictions for a species are correct:
+
+Precision = TP / (TP + FP)
+
+A low precision means that images from other species are frequently misclassified as that species.
+
+Recall measures how many actual images of a species are correctly identified:
+
+Recall = TP / (TP + FN)
+
+A low recall means that many actual images of that species are classified as another species.
+
+The species with the lowest precision or recall may be harder to distinguish because it shares visual characteristics with other flowers. Similar colors, petal shapes, textures, lighting conditions, image backgrounds, or a limited number of training examples can contribute to confusion. The confusion matrix helps identify which other species are most often involved in these errors.
+Why does the model output probabilities summing to 100% for unrelated photos?
+The model's final layer uses Softmax with five output classes. Softmax converts the model's five output scores (logits) into values between 0 and 1 that sum to 1, or 100%.
+
+However, the model was trained to choose among only the five flower species. It was not trained with an explicit non-flower or unknown class. Therefore, when an unrelated image is supplied, the model still distributes its probability across the five known classes and returns the class with the highest score.
+
+This does not mean that the image is actually a flower or that the prediction is reliable. It means only that this is the model's most likely class among the five classes it knows.
+
+The app's low-confidence warning (for example, when the highest score is below 60%) can alert users to uncertain predictions. However, this threshold is only a basic warning and does not guarantee reliable out-of-distribution detection. A model can also be confidently wrong on an unrelated image.
+
+A more robust solution would be to include non-flower images as an explicit unknown class during training, or use a separate out-of-distribution detection method and validate it on a dedicated set of non-flower images.
