@@ -3,10 +3,7 @@ Note: Replace the bracketed fields with the values from your actual training log
 
 1. Architecture & Fine-Tuning Comparison
 Test results
-Metric	Baseline CNN	MobileNetV2 (Fine-Tuned)
-Training Time (s)	[Enter measured time]	[Enter measured time]
-Test Accuracy (%)	[Enter test accuracy]	[Enter test accuracy]
-Most Confused Pair	[Species A ↔ Species B]	[Species A ↔ Species B]
+
 
 
 The most confused pair is the pair of species that the confusion matrix shows being mistaken for one another most often. Record the pair separately for each model if they differ.
